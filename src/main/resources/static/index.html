@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>University Admin Panel</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; padding: 20px; background: #f4f7f6; display: flex; gap: 20px; flex-wrap: wrap; }
+        .card { background: white; padding: 20px; width: 400px; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        h3 { margin-top: 0; color: #2c3e50; border-bottom: 2px solid #eee; padding-bottom: 10px; }
+        input { width: 100%; padding: 8px; margin: 8px 0; box-sizing: border-box; border: 1px solid #ddd; border-radius: 4px; }
+        button { background: #3498db; color: white; border: none; padding: 10px 15px; border-radius: 4px; cursor: pointer; width: 100%; }
+        button:hover { background: #2980b9; }
+        .btn-get { background: #2ecc71; margin-top: 5px; }
+        .btn-del { background: #e74c3c; margin-top: 5px; }
+        pre { background: #2c3e50; color: #ecf0f1; padding: 15px; border-radius: 5px; width: 100%; overflow-x: auto; min-height: 100px; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h3>Студенты</h3>
+    <input id="fName" placeholder="Имя">
+    <input id="lName" placeholder="Фамилия">
+    <input id="email" placeholder="Email">
+    <input id="addr" placeholder="Адрес (Профиль)">
+    <button onclick="createStudent()">Создать студента</button>
+    <hr>
+    <input id="getSid" type="number" placeholder="ID студента">
+    <button class="btn-get" onclick="getStudent()">Получить инфо (GET)</button>
+    <button class="btn-del" onclick="deleteStudent()">Удалить (DELETE)</button>
+</div>
+
+<div class="card">
+    <h3>Курсы и Уроки</h3>
+    <input id="cTitle" placeholder="Название курса">
+    <input id="cCredits" type="number" placeholder="Кредиты">
+    <button onclick="createCourse()">Создать курс</button>
+    <hr>
+    <input id="courseIdForLesson" type="number" placeholder="ID курса для урока">
+    <input id="lTopic" placeholder="Тема урока">
+    <input id="lDuration" type="number" placeholder="Длительность (мин)">
+    <button onclick="addLesson()">Добавить урок</button>
+    <hr>
+    <input id="getCid" type="number" placeholder="ID курса">
+    <button class="btn-get" onclick="getCourse()">Получить инфо (GET)</button>
+</div>
+
+<div class="card">
+    <h3>Связи (Enrollment)</h3>
+    <input id="enrollSid" type="number" placeholder="ID студента">
+    <input id="enrollCid" type="number" placeholder="ID курса">
+    <button onclick="enroll()">Записать на курс</button>
+</div>
+
+<div style="width: 100%">
+    <h3>JSON Ответ сервера:</h3>
+    <pre id="out">Ожидание действий...</pre>
+</div>
+
+<script>
+    const log = (data) => document.getElementById('out').innerText = JSON.stringify(data, null, 2);
+
+    async function createStudent() {
+        const res = await fetch('/students', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({
+                firstName: document.getElementById('fName').value,
+                lastName: document.getElementById('lName').value,
+                email: document.getElementById('email').value,
+                studentProfile: { address: document.getElementById('addr').value }
+            })
+        });
+        log(await res.json());
+    }
+
+    async function getStudent() {
+        const id = document.getElementById('getSid').value;
+        const res = await fetch(`/students/${id}`);
+        log(res.ok ? await res.json() : "Студент не найден");
+    }
+
+    async function createCourse() {
+        const res = await fetch('/courses', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({
+                title: document.getElementById('cTitle').value,
+                credits: document.getElementById('cCredits').value
+            })
+        });
+        log(await res.json());
+    }
+
+    async function addLesson() {
+        const id = document.getElementById('courseIdForLesson').value;
+        const res = await fetch(`/courses/${id}/lessons`, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({
+                topic: document.getElementById('lTopic').value,
+                duration: document.getElementById('lDuration').value
+            })
+        });
+        log(await res.json());
+    }
+
+    async function getCourse() {
+        const id = document.getElementById('getCid').value;
+        const res = await fetch(`/courses/${id}`);
+        log(res.ok ? await res.json() : "Курс не найден");
+    }
+
+    async function enroll() {
+        const sid = document.getElementById('enrollSid').value;
+        const cid = document.getElementById('enrollCid').value;
+        const res = await fetch(`/students/${sid}/courses/${cid}`, { method: 'POST' });
+        if(res.ok) alert("Студент записан!");
+    }
+
+    async function deleteStudent() {
+        const id = document.getElementById('getSid').value;
+        await fetch(`/students/${id}`, { method: 'DELETE' });
+        alert("Удалено (Профиль стерт, курс остался)");
+    }
+</script>
+</body>
+</html>

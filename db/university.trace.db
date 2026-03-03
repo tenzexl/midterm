@@ -1,0 +1,8 @@
+2026-03-03 19:27:10.659348+05:00 jdbc[13]: exception
+org.h2.jdbc.JdbcSQLSyntaxErrorException: Синтаксическая ошибка в выражении SQL "SELECT * FROM STUDENT_PROFILE STUDENT [*]STUDENT"
+Syntax error in SQL statement "SELECT * FROM STUDENT_PROFILE STUDENT [*]STUDENT"; SQL statement:
+SELECT * FROM STUDENT_PROFILE STUDENT STUDENT [42000-240]
+2026-03-03 19:27:16.349018+05:00 jdbc[13]: exception
+org.h2.jdbc.JdbcSQLSyntaxErrorException: Синтаксическая ошибка в выражении SQL "SELECT * FROM STUDENT_PROFILE STUDENT [*]STUDENT COURSE"
+Syntax error in SQL statement "SELECT * FROM STUDENT_PROFILE STUDENT [*]STUDENT COURSE"; SQL statement:
+SELECT * FROM STUDENT_PROFILE STUDENT STUDENT COURSE [42000-240]
